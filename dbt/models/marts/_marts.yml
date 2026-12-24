@@ -45,3 +45,25 @@ models:
 
   - name: mart_refresh_status
     description: Latest season, week, and refresh time.
+
+  - name: mart_qb_help_games
+    description: One row per QB and game with the counts behind the QB Help Score.
+
+  - name: mart_qb_help
+    description: QB Help Score by season and for the latest three seasons. One row per QB and period, checked by tests/assert_one_row_per_qb_period.sql.
+    columns:
+      - name: help_score
+        description: 100 is the most help in all five categories, 0 the least. Not a measure of how good the QB is.
+        tests: [not_null]
+      - name: points_allowed
+        description: Average points allowed by his defense, leaving out opponents' defensive and return touchdowns.
+        tests: [not_null]
+      - name: easy_call_rate
+        description: Percent of dropbacks with play action, a screen, or an RPO (FTN Data via nflverse).
+        tests: [not_null]
+      - name: yac_over_expected
+        description: Yards his receivers gain after the catch beyond what is expected, per catch.
+        tests: [not_null]
+      - name: good_run_game_rate
+        description: Percent of his dropbacks in games where the non-QB run game was better than the league's middle game.
+        tests: [not_null]

@@ -11,6 +11,7 @@ import re
 
 import pandas as pd
 import plotly.graph_objects as go
+import qb_help
 import streamlit as st
 
 st.set_page_config(page_title="4th Down Audit", page_icon="🏈", layout="wide")
@@ -151,8 +152,8 @@ c3.metric(
     f"{int(this.decisions):,}",
 )
 
-tab_board, tab_scatter, tab_trend, tab_plays, tab_method = st.tabs(
-    ["Coach leaderboard", "Aggression vs cost", "League trend", "Decision explorer", "Method"]
+tab_board, tab_scatter, tab_trend, tab_plays, tab_method, tab_qb = st.tabs(
+    ["Coach leaderboard", "Aggression vs cost", "League trend", "Decision explorer", "Method", "QB help score"]
 )
 
 # ---------- leaderboard ----------
@@ -365,3 +366,8 @@ Data: [nflverse](https://github.com/nflverse) play by play. Pipeline: Python →
 refreshed twice a week by GitHub Actions.
 """
     )
+
+# ---------- qb help score ----------
+
+with tab_qb:
+    qb_help.show(query, base_layout, blue=BLUE, gray=GRAY, ink=INK)

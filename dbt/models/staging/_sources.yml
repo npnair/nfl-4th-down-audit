@@ -14,5 +14,12 @@ sources:
             tests: [not_null]
           - name: season
             tests: [not_null]
+      - name: qb_plays
+        description: One row per play since 2022 with QB columns and FTN charting flags, loaded by ingest/load_qb_plays.py. Partitioned by season on BigQuery.
+        columns:
+          - name: game_id
+            tests: [not_null]
+          - name: season
+            tests: [not_null]
       - name: load_log
         description: When each season was last refreshed.
