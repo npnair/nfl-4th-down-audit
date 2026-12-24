@@ -12,6 +12,7 @@ This project grades every 4th down since 2010 (about 65,000 decisions) by compar
 * **Aggression vs cost:** how often each coach goes for it when going is the better call, against how much value they give up.
 * **League trend:** coaches went for it in about 14% of "should go" spots in 2010 and about 37% in 2025, and the value left on the field fell by roughly 40% over the same period.
 * **Decision explorer:** every graded 4th down for a coach and season, with the value of each option and the play description.
+* **QB help score:** how much help each quarterback gets from his defense, protection, play calls, receivers, and run game, with a likely range for every rank.
 
 ## Architecture
 
@@ -29,7 +30,7 @@ flowchart LR
 |---|---|---|
 | Ingest | Python (`nflreadpy`, `polars`, `google-cloud-bigquery`) | Loads each season from nflverse as Parquet into its own partition of `raw.pbp`, overwriting only that season. Reruns are safe. |
 | Storage | Google BigQuery (PostgreSQL in Docker for local development) | About 790K plays from 2010 on, around 300 MB. |
-| Transform | dbt (`dbt-bigquery`, `dbt-postgres`) | One project, two targets. Staging, five intermediate lookup tables, six marts, and 15 data tests. |
+| Transform | dbt (`dbt-bigquery`, `dbt-postgres`) | One project, two targets. Two staging models, six intermediate tables, eight marts, and 25 data tests. |
 | Dashboard | Streamlit + Plotly | Reads only from the marts. Query results are cached for an hour. |
 | Orchestration | GitHub Actions | Refreshes the current season and rebuilds the models every Tuesday and Friday. |
 
@@ -73,6 +74,28 @@ Career and season rankings use **EP lost per game relative to the league average
 * Rates are league averages and do not know about a specific offense, kicker, or weather.
 * Fake punts and fake field goals count as going for it.
 
+## QB Help Score
+
+Which quarterback gets the most help? Every QB with enough dropbacks is ranked in five categories, for each season since 2022 and for the latest three together. The score is his average rank, scaled so 100 is the most help in every category and 0 the least. It measures help, not how good the QB is.
+
+| Category | Measure |
+|---|---|
+| Defense | Points allowed a game in regular season games where he was the main QB, leaving out opponents' defensive and return touchdowns |
+| Protection | How rarely he is hit or sacked |
+| Easy play calls | Share of dropbacks with play action, a screen, or an RPO (FTN charting) |
+| Receivers after the catch | Yards gained after the catch beyond nflverse's expected yards after the catch |
+| Run game | Share of his dropbacks in games where the non-QB run game beat the league's middle game |
+
+Choices that came from testing (160 team seasons, 2022 to 2026):
+
+* **Yards after the catch over expected, not the share of yards after the catch.** The share mostly rewards short throws: its correlation with team scoring was about -0.1. The over expected version was about +0.6.
+* **Main QB, not first dropback.** The QB with the first dropback was not the one who played most of the game in about 3% of team games, because of trick plays and early injuries.
+* **Equal weights.** Weights fitted to team scoring did only slightly better on held out seasons (correlation 0.73 against 0.70), so the simpler version stays.
+* **Rank ranges.** The dashboard resamples each QB's games 1,000 times and shows the middle 80% of his ranks, because the middle of the list is close.
+* **Receiver separation was left out.** Next Gen Stats covers only about 60% of targets, and separation had little link to scoring (about 0.14).
+
+Limits: protection and yards after the catch are partly the QB's own work, and nothing measures how good his receivers are before the catch.
+
 ## Run it locally
 
 Locally the whole stack runs on Postgres in Docker, with no cloud account needed.
@@ -80,6 +103,7 @@ Locally the whole stack runs on Postgres in Docker, with no cloud account needed
 ```bash
 docker compose up -d db
 docker compose run --rm pipeline python ingest/load_pbp.py --start 2010
+docker compose run --rm pipeline python ingest/load_qb_plays.py --start 2022
 docker compose run --rm pipeline sh -c 'export $(python scripts/pg_env.py | xargs) && cd dbt && dbt build --profiles-dir .'
 docker compose up dashboard        # http://localhost:8501
 ```
@@ -90,6 +114,7 @@ To run the pipeline against BigQuery from your machine instead:
 gcloud auth application-default login
 export WAREHOUSE=bigquery DBT_TARGET=bigquery GCP_PROJECT=your-project-id
 python ingest/load_pbp.py --start 2010
+python ingest/load_qb_plays.py --start 2022
 cd dbt && dbt build --profiles-dir .
 ```
 
@@ -115,12 +140,14 @@ The original Postgres deployment still works: leave `WAREHOUSE` unset (or `postg
 
 ```
 ingest/load_pbp.py          nflverse loader (BigQuery or Postgres)
+ingest/load_qb_plays.py     QB plays with FTN charting, 2022 on
 dbt/macros/cross_db.sql     helpers that render BigQuery or Postgres SQL
 dbt/models/staging          cleaned plays with the offense's head coach
 dbt/models/intermediate     expected points lookup tables
 dbt/models/marts            decisions, coach season and career grades, league trend, team offense
 dashboard/app.py            Streamlit app
+dashboard/qb_help.py        QB help score tab and rank ranges
 .github/workflows           scheduled refresh
 ```
 
-Data from [nflverse](https://github.com/nflverse).
+Data from [nflverse](https://github.com/nflverse). Play charting is FTN Data via nflverse, licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

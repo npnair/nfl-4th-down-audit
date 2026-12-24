@@ -18,6 +18,9 @@ vars:
   min_punt_yardline: 30
   # Going for it beats the best kick by at least this many expected points: a clear go.
   clear_go_threshold: 0.5
+  # QB Help Score: fewest dropbacks to be ranked, in one season and across the latest three.
+  qb_help_min_season: 250
+  qb_help_min_window: 700
 
 models:
   nfl_fourth_down:

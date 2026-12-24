@@ -51,6 +51,11 @@ jobs:
             python ingest/load_pbp.py --current
           fi
 
+      - name: Load QB plays for the help score
+        # The first run also backfills 2022 on. A problem here should not stop the 4th down refresh.
+        continue-on-error: true
+        run: python ingest/load_qb_plays.py --current
+
       - name: Build and test dbt models
         run: |
           if [ "$WAREHOUSE" = "postgres" ]; then
