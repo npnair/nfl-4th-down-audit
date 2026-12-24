@@ -62,9 +62,13 @@ def show(query, base_layout, blue, gray, ink):
     scores[numbers] = scores[numbers].astype(float)
     games[["points_allowed", "run_epa", "easy_calls"]] = games[["points_allowed", "run_epa", "easy_calls"]].astype(float)
 
+    st.info(
+        "**This is not a best to worst QB ranking.** Getting help is not the same as needing it. "
+        "A great QB can have a lot of help, and a QB with little help can still play well."
+    )
     st.caption(
         "Each QB is ranked on five kinds of help: his defense, protection, play calls, receivers and run game. "
-        "100 would be the most help in all five, 0 the least. It measures help, not how good the QB is."
+        "100 would be the most help in all five, 0 the least."
     )
     periods = scores.sort_values(["last_season", "first_season"], ascending=[False, True]).period.unique().tolist()
     period = st.selectbox("Seasons", periods, index=0)

@@ -76,7 +76,9 @@ Career and season rankings use **EP lost per game relative to the league average
 
 ## QB Help Score
 
-Which quarterback gets the most help? Every QB with enough dropbacks is ranked in five categories, for each season since 2022 and for the latest three together. The score is his average rank, scaled so 100 is the most help in every category and 0 the least. It measures help, not how good the QB is.
+Which quarterback gets the most help? Every QB with enough dropbacks is ranked in five categories, for each season since 2022 and for the latest three together. The score is his average rank, scaled so 100 is the most help in every category and 0 the least.
+
+**This is not a best to worst QB ranking.** Getting help is not the same as needing it. A great QB can have a lot of help, and a QB with little help can still play well.
 
 | Category | Measure |
 |---|---|
